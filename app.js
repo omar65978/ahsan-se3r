@@ -1,5 +1,7 @@
 (function () {
   'use strict';
+
+  /* Store WhatsApp number in international format, without a leading plus. */
   var WA = '201125321208';
   var grid = document.getElementById('grid');
   var qEl = document.getElementById('q');
@@ -13,6 +15,7 @@
   var state = { q: '', min: 0, max: 1e9, sort: 'price-asc', instock: false, cat: '' };
   var catsEl = document.getElementById('cats');
 
+  /* Normalise Arabic text for search: strip diacritics and unify alef/ya/ta-marbuta variants. */
   function normalize(s) {
     return String(s || '')
       .replace(/[\u064B-\u0652\u0670\u0640]/g, '')
@@ -26,10 +29,12 @@
       .trim();
   }
 
+  /* Format a number with English thousands separators (for example 13999 -> 13,999). */
   function fmt(n) {
     return Math.round(n).toLocaleString('en-US');
   }
 
+  /* Build the WhatsApp deep link with a pre-filled order message for one product. */
   function waLink(p) {
     var msg = 'السلام عليكم 👋\nعايز أستفسر عن المنتج ده من «متجر لقطة»:\n' +
       'كود المنتج: ' + String(p.n).padStart(3, '0') + '\n' +
@@ -41,6 +46,7 @@
 
   var WA_ICON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.2-1.7-.9-2-1-.3-.1-.5-.2-.7.1s-.8 1-.9 1.2c-.2.2-.3.2-.6.1-.3-.2-1.3-.5-2.4-1.5-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.5.1-.6l.5-.6c.1-.2.2-.3.3-.5 0-.2 0-.4 0-.5 0-.2-.7-1.6-.9-2.2-.2-.5-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 1.7 2.7 4.2 3.7 2.1.8 2.5.7 3 .6.5 0 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.2-.2-.5-.3zM12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2z"/></svg>';
 
+  /* Render one product card: image, code, category, name, condition, availability, price, CTA. */
   function card(p) {
     var art = document.createElement('article');
     art.className = 'card';
@@ -143,6 +149,7 @@
     return art;
   }
 
+  /* Category chips: "all categories" first, then every category that has products, with counts. */
   var catChips = [];
   function buildCats() {
     var counts = {};
@@ -176,6 +183,7 @@
     });
   }
 
+  /* Filter by category, availability, price range and search text, then sort and render. */
   function apply() {
     var nq = normalize(state.q);
     var numQ = state.q.replace(/[^\d]/g, '');
@@ -220,6 +228,7 @@
       : 'بيظهر ' + list.length + ' من ' + PRODUCTS.length + ' منتج';
   }
 
+  /* Wire the controls: search input (debounced), sort, in-stock toggle and price chips. */
   var t = null;
   qEl.addEventListener('input', function () {
     clearTimeout(t);
