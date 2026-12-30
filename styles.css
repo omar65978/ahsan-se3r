@@ -113,6 +113,7 @@ select#sort{
   display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
   min-height:calc(1.45em * 3);
 }
+.catrow{display:flex;flex-wrap:wrap;gap:4px}
 .tags{display:flex;flex-wrap:wrap;gap:4px}
 .tag{font-size:10px;font-weight:700;padding:2px 6px;border-radius:6px;background:#f0f2ef;color:#5a6862;border:1px solid #e6e9e4;white-space:nowrap}
 .tag.ok{background:#eaf6ef;color:#177a44;border-color:#cfe9db}

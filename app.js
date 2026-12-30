@@ -81,14 +81,17 @@
     h.textContent = p.name;
     h.title = p.name;
 
-    var tags = document.createElement('div');
-    tags.className = 'tags';
+    var catRow = document.createElement('div');
+    catRow.className = 'catrow';
     if (p.cat) {
       var cg = document.createElement('span');
       cg.className = 'tag cat';
       cg.textContent = p.cat;
-      tags.appendChild(cg);
+      catRow.appendChild(cg);
     }
+
+    var tags = document.createElement('div');
+    tags.className = 'tags';
     if (p.cond) {
       var c = document.createElement('span');
       c.className = 'tag';
@@ -119,6 +122,7 @@
     a.setAttribute('aria-label', 'اطلب ' + p.name + ' على واتساب');
     a.innerHTML = WA_ICON + '<span>' + (p.avail ? 'اطلب على واتساب' : 'اسأل عن التوفر') + '</span>';
 
+    if (p.cat) body.appendChild(catRow);
     body.appendChild(h);
     body.appendChild(tags);
     body.appendChild(price);
