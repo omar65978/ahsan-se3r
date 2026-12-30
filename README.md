@@ -1,8 +1,8 @@
-# Laqta Store — متجر لقطة
+# Loqta Store — متجر لقطة
 
-A static, Arabic-first (RTL) product catalog for Laqta Store, a small Egyptian reseller that lists curated products at prices below the local market and takes orders over WhatsApp.
+A static, Arabic-first (RTL) product catalog for Loqta Store, a small Egyptian reseller that lists curated products at prices below the local market and takes orders over WhatsApp.
 
-**Live site:** https://omar65978.github.io/ahsan-se3r/
+**Live site:** https://omar65978.github.io/loqta-store/
 
 The interface, product names and product conditions are Arabic because they are customer-facing content. All source code, comments and this documentation are in English.
 
@@ -79,3 +79,4 @@ There is no CI step, no build command and no server: what is in the repository i
 
 Omar Ali — Cairo, Egypt.
 WhatsApp: [+20 112 532 1208](https://wa.me/201125321208) · Facebook: [متجر لقطة](https://www.facebook.com/share/1QVcTfvVXi/)
+
