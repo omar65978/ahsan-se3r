@@ -166,3 +166,6 @@ footer a{color:#4d5c56;text-decoration:underline}
   text-align:center;opacity:0;transform:translateY(12px);transition:.25s;pointer-events:none;
 }
 .toast.show{opacity:1;transform:none}
+
+.official{display:block;text-align:center;margin-top:8px;font-size:13px;font-weight:600;color:#0b6b3a;text-decoration:underline;text-underline-offset:3px}
+.official:hover{color:#0f8a4b}
