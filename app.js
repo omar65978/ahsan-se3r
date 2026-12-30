@@ -10,7 +10,8 @@
 
   document.getElementById('yr').textContent = new Date().getFullYear();
 
-  var state = { q: '', min: 0, max: 1e9, sort: 'price-asc', instock: false };
+  var state = { q: '', min: 0, max: 1e9, sort: 'price-asc', instock: false, cat: '' };
+  var catsEl = document.getElementById('cats');
 
   function normalize(s) {
     return String(s || '')
@@ -82,6 +83,12 @@
 
     var tags = document.createElement('div');
     tags.className = 'tags';
+    if (p.cat) {
+      var cg = document.createElement('span');
+      cg.className = 'tag cat';
+      cg.textContent = p.cat;
+      tags.appendChild(cg);
+    }
     if (p.cond) {
       var c = document.createElement('span');
       c.className = 'tag';
@@ -122,10 +129,44 @@
     return art;
   }
 
+  var catChips = [];
+  function buildCats() {
+    var counts = {};
+    PRODUCTS.forEach(function (p) { counts[p.cat] = (counts[p.cat] || 0) + 1; });
+    var all = document.createElement('button');
+    all.className = 'chip';
+    all.setAttribute('aria-pressed', 'true');
+    all.dataset.cat = '';
+    all.innerHTML = 'كل الأقسام<span class="n">' + PRODUCTS.length + '</span>';
+    catsEl.appendChild(all);
+    catChips.push(all);
+
+    CATEGORIES.forEach(function (name) {
+      if (!counts[name]) return;
+      var b = document.createElement('button');
+      b.className = 'chip';
+      b.setAttribute('aria-pressed', 'false');
+      b.dataset.cat = name;
+      b.innerHTML = name + '<span class="n">' + counts[name] + '</span>';
+      catsEl.appendChild(b);
+      catChips.push(b);
+    });
+
+    catChips.forEach(function (ch) {
+      ch.addEventListener('click', function () {
+        catChips.forEach(function (o) { o.setAttribute('aria-pressed', 'false'); });
+        ch.setAttribute('aria-pressed', 'true');
+        state.cat = ch.dataset.cat || '';
+        apply();
+      });
+    });
+  }
+
   function apply() {
     var nq = normalize(state.q);
     var numQ = state.q.replace(/[^\d]/g, '');
     var list = PRODUCTS.filter(function (p) {
+      if (state.cat && p.cat !== state.cat) return false;
       if (state.instock && !p.avail) return false;
       if (p.price < state.min || p.price > state.max) return false;
       if (!nq) return true;
@@ -184,5 +225,6 @@
     });
   });
 
+  buildCats();
   apply();
 })();
