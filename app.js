@@ -128,6 +128,16 @@
     body.appendChild(price);
     body.appendChild(a);
 
+    if (p.link) {
+      var lk = document.createElement('a');
+      lk.className = 'official';
+      lk.href = p.link;
+      lk.target = '_blank';
+      lk.rel = 'noopener';
+      lk.textContent = 'شوف المنتج الرسمي';
+      body.appendChild(lk);
+    }
+
     art.appendChild(thumb);
     art.appendChild(body);
     return art;
