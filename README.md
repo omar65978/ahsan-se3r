@@ -6,6 +6,16 @@ A static, Arabic-first (RTL) product catalog for Loqta Store, a small Egyptian r
 
 The interface, product names and product conditions are Arabic because they are customer-facing content. All source code, comments and this documentation are in English.
 
+## Screenshots
+
+Desktop, with the category chips, search, price filter and sort control above the product grid:
+
+![Loqta Store on desktop](docs/screenshots/desktop.png)
+
+Mobile layout, two cards per row with the WhatsApp button on every card:
+
+<img src="docs/screenshots/mobile.png" alt="Loqta Store on mobile" width="320">
+
 ## Features
 
 - **118 products** in a single data file, each with a code, name, price, condition, availability, image and category.
@@ -27,12 +37,17 @@ The interface, product names and product conditions are Arabic because they are 
 
 ```
 .
-├── index.html      Page markup, header, controls, grid container, contact block
-├── styles.css      All styles, including the RTL layout and responsive breakpoints
-├── app.js          Rendering, search, filtering, sorting and WhatsApp links
-├── products.js     Product data (PRODUCTS array) and the category list (CATEGORIES)
-├── img/            Product images, named after the product code (001.jpg, 002.jpg, ...)
-└── .nojekyll       Tells GitHub Pages to serve the folder as-is
+├── index.html                 Page markup, header, controls, grid container, contact block
+├── assets/
+│   ├── css/styles.css         All styles, including the RTL layout and responsive breakpoints
+│   ├── js/app.js              Rendering, search, filtering, sorting and WhatsApp links
+│   ├── js/products.js         Product data (PRODUCTS array) and the category list (CATEGORIES)
+│   └── img/                   Product images, named after the product code (001.jpg, 002.jpg, ...)
+├── docs/screenshots/          Screenshots used in this README
+├── .nojekyll                  Tells GitHub Pages to serve the folder as-is
+├── .gitignore                 Files that should never be committed
+├── LICENSE                    MIT license
+└── README.md                  This file
 ```
 
 ## How it works
@@ -44,7 +59,7 @@ The interface, product names and product conditions are Arabic because they are 
 
 ## Adding a product
 
-1. Add the product image to `img/`, named after the product code — for example `img/119.jpg`. Images are displayed inside a square white frame with `object-fit: contain`, so a square image on a plain background looks best.
+1. Add the product image to `assets/img/`, named after the product code — for example `assets/img/119.jpg`. Images are displayed inside a square white frame with `object-fit: contain`, so a square image on a plain background looks best.
 2. Append an object to the `PRODUCTS` array in `products.js`:
 
 ```js
@@ -54,13 +69,13 @@ The interface, product names and product conditions are Arabic because they are 
   "price": 3499,                   // selling price in EGP, integer
   "cond": "جديد",                  // condition shown as a tag, e.g. جديد / كالجديد
   "avail": 1,                      // 1 = in stock, 0 = shows "نفد حالياً"
-  "img": "img/119.jpg",            // path relative to the site root
+  "img": "assets/img/119.jpg",    // path relative to the site root
   "cat": "إلكترونيات وموبايلات"     // must match an entry in CATEGORIES
 }
 ```
 
 3. If the product introduces a new category, add it to the `CATEGORIES` array as well. The chip and its count appear automatically.
-4. Bump the version query on the asset links in `index.html` (`products.js?v=N`) so returning visitors get the new file instead of a cached copy.
+4. Bump the version query on the asset links in `index.html` (`assets/js/products.js?v=N`) so returning visitors get the new file instead of a cached copy.
 
 The optional `link` field holds the manufacturer's official product page and is rendered as an "official product" link on the card. It is only used for products whose official page is safe to show.
 
@@ -80,3 +95,6 @@ There is no CI step, no build command and no server: what is in the repository i
 Omar Ali — Cairo, Egypt.
 WhatsApp: [+20 112 532 1208](https://wa.me/201125321208) · Facebook: [متجر لقطة](https://www.facebook.com/share/1QVcTfvVXi/)
 
+## License
+
+Released under the MIT license. See [LICENSE](LICENSE).
