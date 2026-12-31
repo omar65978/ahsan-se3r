@@ -6,6 +6,7 @@
 <title>متجر لقطة — أحسن سعر في مصر</title>
 <meta name="description" content="متجر لقطة — أحسن سعر في مصر. منتجات أصلية بأسعار أقل من السوق: أجهزة، أدوات، مستلزمات بيت وأطفال وأكثر. اطلب على واتساب 01125321208، والاستلام من بنها مع إمكانية التوصيل.">
 <meta name="theme-color" content="#0e3a2e">
+<meta name="color-scheme" content="light">
 <meta property="og:title" content="متجر لقطة — أحسن سعر في مصر">
 <meta property="og:description" content="متجر لقطة — أحسن سعر في مصر. منتجات أصلية بأسعار أقل من السوق. اطلب على واتساب 01125321208.">
 <meta property="og:type" content="website">
@@ -16,6 +17,8 @@
 <link rel="stylesheet" href="assets/css/styles.css?v=9">
 </head>
 <body>
+
+<a class="skip" href="#grid">تخطَّ إلى المنتجات</a>
 
 <header class="board">
   <div class="shell">
@@ -34,8 +37,8 @@
       <div class="boardside">
         <p class="lede reveal">بضاعة مختارة بأيدي ناس بتشتري زيَك: أجهزة وإلكترونيات ومستلزمات البيت والأطفال، بسعر أقل من السوق. كل منتج له كود وسعر معلن، والطلب بيتم على واتساب.</p>
         <div class="boardline reveal">
-          <span class="item"><b id="fact-count">118</b> منتج معلن</span>
-          <span class="item price"><b id="fact-min">1,500</b> جنيه أرخص حاجة</span>
+          <span class="item"><b id="fact-count">118</b>&nbsp;منتج معلن</span>
+          <span class="item price"><b id="fact-min">1,500</b>&nbsp;جنيه أرخص حاجة</span>
           <span class="item">الاستلام من <b>بنها</b></span>
           <span class="item">توصيل لكل المحافظات</span>
           <a class="topwa" id="topwa" href="https://wa.me/201125321208" target="_blank" rel="noopener">
@@ -54,11 +57,11 @@
     <div class="shell">
 
       <div class="toolrow">
-        <div class="searchrow">
+        <div class="searchrow" role="search">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-          <input id="q" type="search" inputmode="search" placeholder="دوّر بالاسم أو بكود المنتج" autocomplete="off" aria-label="بحث بالاسم أو رقم المنتج">
+          <input id="q" type="search" name="q" inputmode="search" placeholder="دوّر بالاسم أو بكود المنتج…" autocomplete="off" spellcheck="false" aria-label="بحث بالاسم أو رقم المنتج">
         </div>
-        <span class="count" id="count">—</span>
+        <span class="count" id="count" role="status" aria-live="polite">—</span>
         <label class="toggle"><input type="checkbox" id="instock"> المتوفر فقط</label>
         <select id="sort" aria-label="ترتيب النتائج">
           <option value="price-asc">الأرخص أولاً</option>
@@ -87,7 +90,7 @@
   </div>
 
   <div class="shell">
-    <section id="grid" class="grid" aria-live="polite" aria-label="المنتجات"></section>
+    <section id="grid" class="grid" aria-label="المنتجات"></section>
 
     <section class="desk" id="contact">
       <div>
