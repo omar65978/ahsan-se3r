@@ -8,7 +8,7 @@
   var sortEl = document.getElementById('sort');
   var inStockEl = document.getElementById('instock');
   var countEl = document.getElementById('count');
-  var chips = Array.prototype.slice.call(document.querySelectorAll('.chip'));
+  var bands = Array.prototype.slice.call(document.querySelectorAll('.band'));
 
   document.getElementById('yr').textContent = new Date().getFullYear();
 
@@ -34,10 +34,15 @@
     return Math.round(n).toLocaleString('en-US');
   }
 
+  /* Product code as shown on the card and used in the order message (1 -> 001). */
+  function code(p) {
+    return String(p.n).padStart(3, '0');
+  }
+
   /* Build the WhatsApp deep link with a pre-filled order message for one product. */
   function waLink(p) {
     var msg = 'السلام عليكم 👋\nعايز أستفسر عن المنتج ده من «متجر لقطة»:\n' +
-      'كود المنتج: ' + String(p.n).padStart(3, '0') + '\n' +
+      'كود المنتج: ' + code(p) + '\n' +
       'الاسم: ' + p.name + '\n' +
       'السعر المعلن: ' + fmt(p.price) + ' جنيه';
     if (!p.avail) msg += '\n(مكتوب إنه غير متوفر — عايز أعرف لو رجع تاني)';
@@ -46,18 +51,18 @@
 
   var WA_ICON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.2-1.7-.9-2-1-.3-.1-.5-.2-.7.1s-.8 1-.9 1.2c-.2.2-.3.2-.6.1-.3-.2-1.3-.5-2.4-1.5-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.5.1-.6l.5-.6c.1-.2.2-.3.3-.5 0-.2 0-.4 0-.5 0-.2-.7-1.6-.9-2.2-.2-.5-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 1.7 2.7 4.2 3.7 2.1.8 2.5.7 3 .6.5 0 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.2-.2-.5-.3zM12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2z"/></svg>';
 
-  /* Render one product card: image, code, category, name, condition, availability, price, CTA. */
+  /* Render one list entry: code stamp, image, category, name, condition, price, order button. */
   function card(p) {
     var art = document.createElement('article');
-    art.className = 'card';
+    art.className = 'card' + (p.avail ? '' : ' is-out');
     art.setAttribute('data-n', p.n);
 
-    var thumb = document.createElement('div');
-    thumb.className = 'thumb';
-    var num = document.createElement('span');
-    num.className = 'num';
-    num.textContent = '#' + String(p.n).padStart(3, '0');
-    thumb.appendChild(num);
+    var shot = document.createElement('div');
+    shot.className = 'shot';
+    var stamp = document.createElement('span');
+    stamp.className = 'code';
+    stamp.textContent = '#' + code(p);
+    shot.appendChild(stamp);
     if (p.img) {
       var img = document.createElement('img');
       img.src = p.img;
@@ -69,56 +74,55 @@
         var d = document.createElement('div');
         d.className = 'noimg';
         d.textContent = 'الصورة مش متاحة';
-        thumb.replaceChild(d, img);
+        shot.replaceChild(d, img);
       });
-      thumb.appendChild(img);
+      shot.appendChild(img);
     } else {
       var d0 = document.createElement('div');
       d0.className = 'noimg';
       d0.textContent = 'بدون صورة';
-      thumb.appendChild(d0);
+      shot.appendChild(d0);
     }
 
-    var body = document.createElement('div');
-    body.className = 'body';
+    var meta = document.createElement('div');
+    meta.className = 'meta';
+
+    if (p.cat) {
+      var cat = document.createElement('p');
+      cat.className = 'cat';
+      cat.textContent = p.cat;
+      meta.appendChild(cat);
+    }
 
     var h = document.createElement('h2');
     h.className = 'name';
     h.textContent = p.name;
     h.title = p.name;
+    meta.appendChild(h);
 
-    var catRow = document.createElement('div');
-    catRow.className = 'catrow';
-    if (p.cat) {
-      var cg = document.createElement('span');
-      cg.className = 'tag cat';
-      cg.textContent = p.cat;
-      catRow.appendChild(cg);
-    }
-
-    var tags = document.createElement('div');
-    tags.className = 'tags';
     if (p.cond) {
-      var c = document.createElement('span');
-      c.className = 'tag';
-      c.textContent = p.cond;
-      tags.appendChild(c);
+      var cond = document.createElement('p');
+      cond.className = 'cond';
+      cond.textContent = p.cond;
+      cond.title = p.cond;
+      meta.appendChild(cond);
     }
-    var st = document.createElement('span');
-    st.className = 'tag ' + (p.avail ? 'ok' : 'out');
-    st.textContent = p.avail ? 'متوفر' : 'نفد حالياً';
-    tags.appendChild(st);
 
     var price = document.createElement('div');
-    price.className = 'price';
+    price.className = 'pricerow';
     var amt = document.createElement('span');
     amt.className = 'amount';
     amt.textContent = fmt(p.price);
     var cur = document.createElement('span');
     cur.className = 'cur';
     cur.textContent = 'جنيه';
+    var st = document.createElement('span');
+    st.className = 'stock ' + (p.avail ? 'ok' : 'out');
+    st.textContent = p.avail ? 'متوفر' : 'نفد حالياً';
     price.appendChild(amt);
     price.appendChild(cur);
+    price.appendChild(st);
+    meta.appendChild(price);
 
     var a = document.createElement('a');
     a.className = 'wa';
@@ -127,12 +131,7 @@
     a.rel = 'noopener';
     a.setAttribute('aria-label', 'اطلب ' + p.name + ' على واتساب');
     a.innerHTML = WA_ICON + '<span>' + (p.avail ? 'اطلب على واتساب' : 'اسأل عن التوفر') + '</span>';
-
-    if (p.cat) body.appendChild(catRow);
-    body.appendChild(h);
-    body.appendChild(tags);
-    body.appendChild(price);
-    body.appendChild(a);
+    meta.appendChild(a);
 
     if (p.link) {
       var lk = document.createElement('a');
@@ -140,12 +139,12 @@
       lk.href = p.link;
       lk.target = '_blank';
       lk.rel = 'noopener';
-      lk.textContent = 'شوف المنتج الرسمي';
-      body.appendChild(lk);
+      lk.textContent = 'صفحة المنتج الرسمية';
+      meta.appendChild(lk);
     }
 
-    art.appendChild(thumb);
-    art.appendChild(body);
+    art.appendChild(shot);
+    art.appendChild(meta);
     return art;
   }
 
@@ -183,6 +182,15 @@
     });
   }
 
+  /* Fill the shop board with live figures taken from the catalogue itself. */
+  function fillBoard() {
+    var prices = PRODUCTS.map(function (p) { return p.price; });
+    var minEl = document.getElementById('fact-min');
+    var countFact = document.getElementById('fact-count');
+    if (minEl) minEl.textContent = fmt(Math.min.apply(null, prices));
+    if (countFact) countFact.textContent = PRODUCTS.length;
+  }
+
   /* Filter by category, availability, price range and search text, then sort and render. */
   function apply() {
     var nq = normalize(state.q);
@@ -194,7 +202,7 @@
       if (!nq) return true;
       if (normalize(p.name).indexOf(nq) !== -1) return true;
       if (numQ && String(p.n) === String(parseInt(numQ, 10))) return true;
-      if (numQ && String(p.n).padStart(3, '0').indexOf(numQ) === 0) return true;
+      if (numQ && code(p).indexOf(numQ) === 0) return true;
       return false;
     });
 
@@ -238,9 +246,9 @@
   sortEl.addEventListener('change', function () { state.sort = sortEl.value; apply(); });
   inStockEl.addEventListener('change', function () { state.instock = inStockEl.checked; apply(); });
 
-  chips.forEach(function (ch) {
+  bands.forEach(function (ch) {
     ch.addEventListener('click', function () {
-      chips.forEach(function (o) { o.setAttribute('aria-pressed', 'false'); });
+      bands.forEach(function (o) { o.setAttribute('aria-pressed', 'false'); });
       ch.setAttribute('aria-pressed', 'true');
       state.min = parseInt(ch.dataset.min, 10) || 0;
       state.max = parseInt(ch.dataset.max, 10) || 1e9;
@@ -249,5 +257,6 @@
   });
 
   buildCats();
+  fillBoard();
   apply();
 })();
