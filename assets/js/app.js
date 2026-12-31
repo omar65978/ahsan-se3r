@@ -13,7 +13,11 @@
   document.getElementById('yr').textContent = new Date().getFullYear();
 
   var state = { q: '', min: 0, max: 1e9, sort: 'price-asc', instock: false, cat: '' };
+  var bandIndex = 0;
   var catsEl = document.getElementById('cats');
+
+  /* One formatter reused for every price on the page. */
+  var priceFmt = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
 
   /* Normalise Arabic text for search: strip diacritics and unify alef/ya/ta-marbuta variants. */
   function normalize(s) {
@@ -29,9 +33,9 @@
       .trim();
   }
 
-  /* Format a number with English thousands separators (for example 13999 -> 13,999). */
+  /* Format a price (13999 -> 13,999). */
   function fmt(n) {
-    return Math.round(n).toLocaleString('en-US');
+    return priceFmt.format(Math.round(n));
   }
 
   /* Product code as shown on the card and used in the order message (1 -> 001). */
@@ -52,7 +56,7 @@
   var WA_ICON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.2-1.7-.9-2-1-.3-.1-.5-.2-.7.1s-.8 1-.9 1.2c-.2.2-.3.2-.6.1-.3-.2-1.3-.5-2.4-1.5-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.5.1-.6l.5-.6c.1-.2.2-.3.3-.5 0-.2 0-.4 0-.5 0-.2-.7-1.6-.9-2.2-.2-.5-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 1.7 2.7 4.2 3.7 2.1.8 2.5.7 3 .6.5 0 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.2-.2-.5-.3zM12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2z"/></svg>';
 
   /* Render one list entry: code stamp, image, category, name, condition, price, order button. */
-  function card(p) {
+  function card(p, index) {
     var art = document.createElement('article');
     art.className = 'card' + (p.avail ? '' : ' is-out');
     art.setAttribute('data-n', p.n);
@@ -61,13 +65,20 @@
     shot.className = 'shot';
     var stamp = document.createElement('span');
     stamp.className = 'code';
+    stamp.setAttribute('translate', 'no');
     stamp.textContent = '#' + code(p);
     shot.appendChild(stamp);
     if (p.img) {
       var img = document.createElement('img');
       img.src = p.img;
       img.alt = p.name;
-      img.loading = 'lazy';
+      /* The first rows are above the fold: load them first, defer the rest. */
+      if (index < 8) {
+        img.loading = 'eager';
+        img.setAttribute('fetchpriority', 'high');
+      } else {
+        img.loading = 'lazy';
+      }
       img.decoding = 'async';
       img.width = 400; img.height = 400;
       img.addEventListener('error', function () {
@@ -91,6 +102,7 @@
       var cat = document.createElement('p');
       cat.className = 'cat';
       cat.textContent = p.cat;
+      cat.title = p.cat;
       meta.appendChild(cat);
     }
 
@@ -184,11 +196,57 @@
 
   /* Fill the shop board with live figures taken from the catalogue itself. */
   function fillBoard() {
-    var prices = PRODUCTS.map(function (p) { return p.price; });
     var minEl = document.getElementById('fact-min');
     var countFact = document.getElementById('fact-count');
-    if (minEl) minEl.textContent = fmt(Math.min.apply(null, prices));
+    var prices = PRODUCTS.map(function (p) { return p.price; });
     if (countFact) countFact.textContent = PRODUCTS.length;
+    if (minEl) minEl.textContent = prices.length ? fmt(Math.min.apply(null, prices)) : '—';
+  }
+
+  /* Keep the address bar in step with the filters, so a filtered view can be shared. */
+  function writeUrl() {
+    var sp = new URLSearchParams();
+    if (state.q) sp.set('q', state.q);
+    if (state.cat) sp.set('cat', state.cat);
+    if (state.sort !== 'price-asc') sp.set('sort', state.sort);
+    if (state.instock) sp.set('instock', '1');
+    if (bandIndex) sp.set('band', String(bandIndex));
+    var qs = sp.toString();
+    try {
+      history.replaceState(null, '', qs ? '?' + qs : location.pathname);
+    } catch (e) { /* file:// or sandboxed preview: state simply stays in memory */ }
+  }
+
+  /* Read filters back from the URL on first paint. */
+  function readUrl() {
+    var sp = new URLSearchParams(location.search);
+    var q = sp.get('q');
+    if (q) { state.q = q; qEl.value = q; }
+
+    var cat = sp.get('cat');
+    if (cat && catChips.some(function (c) { return c.dataset.cat === cat; })) {
+      state.cat = cat;
+      catChips.forEach(function (c) { c.setAttribute('aria-pressed', String(c.dataset.cat === cat)); });
+    }
+
+    var sort = sp.get('sort');
+    if (['price-asc', 'price-desc', 'num-asc', 'num-desc'].indexOf(sort) !== -1) {
+      state.sort = sort;
+      sortEl.value = sort;
+    }
+
+    if (sp.get('instock') === '1') {
+      state.instock = true;
+      inStockEl.checked = true;
+    }
+
+    var band = parseInt(sp.get('band'), 10);
+    if (band > 0 && bands[band]) {
+      bandIndex = band;
+      bands.forEach(function (b, i) { b.setAttribute('aria-pressed', String(i === band)); });
+      state.min = parseInt(bands[band].dataset.min, 10) || 0;
+      state.max = parseInt(bands[band].dataset.max, 10) || 1e9;
+    }
   }
 
   /* Filter by category, availability, price range and search text, then sort and render. */
@@ -226,7 +284,7 @@
       e.appendChild(b); e.appendChild(s);
       frag.appendChild(e);
     } else {
-      list.forEach(function (p) { frag.appendChild(card(p)); });
+      list.forEach(function (p, i) { frag.appendChild(card(p, i)); });
     }
     grid.textContent = '';
     grid.appendChild(frag);
@@ -234,6 +292,8 @@
     countEl.textContent = list.length === PRODUCTS.length
       ? PRODUCTS.length + ' منتج'
       : 'بيظهر ' + list.length + ' من ' + PRODUCTS.length + ' منتج';
+
+    writeUrl();
   }
 
   /* Wire the controls: search input (debounced), sort, in-stock toggle and price chips. */
@@ -246,10 +306,11 @@
   sortEl.addEventListener('change', function () { state.sort = sortEl.value; apply(); });
   inStockEl.addEventListener('change', function () { state.instock = inStockEl.checked; apply(); });
 
-  bands.forEach(function (ch) {
+  bands.forEach(function (ch, i) {
     ch.addEventListener('click', function () {
       bands.forEach(function (o) { o.setAttribute('aria-pressed', 'false'); });
       ch.setAttribute('aria-pressed', 'true');
+      bandIndex = i;
       state.min = parseInt(ch.dataset.min, 10) || 0;
       state.max = parseInt(ch.dataset.max, 10) || 1e9;
       apply();
@@ -258,5 +319,6 @@
 
   buildCats();
   fillBoard();
+  readUrl();
   apply();
 })();
