@@ -25,6 +25,7 @@
 }
 
 *{box-sizing:border-box}
+:root{color-scheme:light}
 html{-webkit-text-size-adjust:100%}
 body{
   margin:0;background:var(--paper);color:var(--ink);
@@ -32,10 +33,17 @@ body{
   font-size:16px;line-height:1.6;
   -webkit-font-smoothing:antialiased;
   text-rendering:optimizeLegibility;
+  -webkit-tap-highlight-color:rgba(14,58,46,.1);
 }
 img{display:block;max-width:100%}
 a{color:inherit;text-decoration:none}
-h1,h2,h3{font-family:Kufam,"IBM Plex Sans Arabic",sans-serif;font-weight:700;letter-spacing:0}
+h1,h2,h3{font-family:Kufam,"IBM Plex Sans Arabic",sans-serif;font-weight:700;letter-spacing:0;text-wrap:balance}
+.skip{
+  position:absolute;inset-inline-start:12px;top:-60px;z-index:100;
+  background:var(--tag);color:var(--tag-ink);font-weight:700;font-size:14px;
+  padding:10px 16px;border-radius:var(--r);transition:top .15s ease;
+}
+.skip:focus{top:12px}
 .shell{width:100%;max-width:var(--wrap);margin:0 auto;padding-inline:var(--pad)}
 
 :focus-visible{outline:2px solid var(--board);outline-offset:2px;border-radius:2px}
@@ -82,7 +90,7 @@ h1,h2,h3{font-family:Kufam,"IBM Plex Sans Arabic",sans-serif;font-weight:700;let
 .boardline .price b{color:var(--tag);font-size:19px}
 
 .topwa{
-  margin-inline-start:14px;
+  margin-inline-start:14px;touch-action:manipulation;
   display:inline-flex;align-items:center;gap:8px;background:var(--wa);color:#fff;
   font-size:13.5px;font-weight:700;padding:10px 16px;border-radius:var(--r);white-space:nowrap;
   transition:background .15s ease;
@@ -128,7 +136,7 @@ h1,h2,h3{font-family:Kufam,"IBM Plex Sans Arabic",sans-serif;font-weight:700;let
 .toggle{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:var(--ink-soft);cursor:pointer;user-select:none;white-space:nowrap}
 .toggle input{width:16px;height:16px;accent-color:var(--board);margin:0}
 select#sort{
-  font:inherit;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer;
+  font:inherit;touch-action:manipulation;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer;
   background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='%234c5a54' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat;
   background-position:left 9px center;background-size:14px;
   border:1px solid var(--rule-strong);border-radius:var(--r);
@@ -137,10 +145,10 @@ select#sort{
 }
 
 .chiprow{display:flex;align-items:center;gap:10px;padding-block:8px 0}
-.filters{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none;padding-block:2px}
+.filters{display:flex;gap:7px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;-ms-overflow-style:none;padding-block:2px}
 .filters::-webkit-scrollbar{display:none}
 .chip{
-  flex:0 0 auto;font:inherit;font-size:13px;font-weight:600;cursor:pointer;
+  flex:0 0 auto;font:inherit;touch-action:manipulation;font-size:13px;font-weight:600;cursor:pointer;
   background:var(--surface);color:var(--ink);border:1px solid var(--rule-strong);
   border-radius:999px;padding:7px 12px;white-space:nowrap;
   transition:background .15s ease,border-color .15s ease,color .15s ease;
@@ -166,14 +174,18 @@ select#sort{
 /* ---------- the list ---------- */
 .grid{
   display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:1px;background:var(--rule);
-  border:1px solid var(--rule);border-radius:var(--r);overflow:hidden;
+  gap:0;background:transparent;
+  border-block-start:1px solid var(--rule);border-inline-start:1px solid var(--rule);
   margin-block:18px 0;
 }
 @media(min-width:620px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(min-width:960px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 
-.card{background:var(--surface);display:flex;flex-direction:column;min-width:0}
+.card{
+  background:var(--surface);display:flex;flex-direction:column;min-width:0;
+  border-inline-end:1px solid var(--rule);border-block-end:1px solid var(--rule);
+  scroll-margin-top:150px;
+}
 .shot{position:relative;background:#fff;aspect-ratio:1/1;overflow:hidden}
 .shot img{
   position:absolute;inset:12px;width:calc(100% - 24px);height:calc(100% - 24px);
@@ -191,7 +203,10 @@ select#sort{
   color:#9aa79f;font-size:12px;font-weight:600;text-align:center;padding:10px;
 }
 .meta{padding:11px 12px 12px;display:flex;flex-direction:column;gap:6px;flex:1}
-.cat{margin:0;font-size:11.5px;font-weight:500;color:var(--ink-soft)}
+.cat{
+  margin:0;font-size:11.5px;font-weight:500;color:var(--ink-soft);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
 .name{
   margin:0;font-size:13.5px;font-weight:600;line-height:1.6;color:var(--ink);
   display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
@@ -221,6 +236,7 @@ select#sort{
 .stock.out{color:var(--seal)}
 
 .wa{
+  touch-action:manipulation;
   display:flex;align-items:center;justify-content:center;gap:6px;
   background:var(--wa);color:#fff;font-size:12.5px;font-weight:700;
   padding-block:9px;padding-inline:10px;border-radius:var(--r);
@@ -257,11 +273,13 @@ select#sort{
 .desk p{margin:0;font-size:14px;line-height:1.85;color:#c9dcd2;max-width:54ch}
 .deskact{display:flex;flex-direction:column;align-items:stretch;gap:12px}
 .tel{
-  font-family:Kufam,sans-serif;font-weight:700;font-size:clamp(21px,3vw,27px);
+  font-family:Kufam,sans-serif;transition:color .15s ease;font-weight:700;font-size:clamp(21px,3vw,27px);
   direction:ltr;color:#fff;font-variant-numeric:tabular-nums;letter-spacing:.5px;
   text-align:center;
 }
+.tel:hover{color:var(--tag)}
 .btnwa{
+  touch-action:manipulation;
   display:inline-flex;align-items:center;justify-content:center;gap:8px;
   background:var(--wa);color:#fff;font-size:14px;font-weight:700;
   padding-block:12px;padding-inline:20px;border-radius:var(--r);
@@ -279,11 +297,13 @@ footer .sep{display:inline-block;width:1px;height:11px;background:var(--rule-str
 
 /* ---------- floating whatsapp ---------- */
 .fab{
-  position:fixed;inset-inline-start:16px;bottom:16px;z-index:50;
+  position:fixed;inset-inline-start:calc(16px + env(safe-area-inset-left));
+  bottom:calc(16px + env(safe-area-inset-bottom));z-index:50;touch-action:manipulation;
   width:52px;height:52px;border-radius:50%;background:var(--wa);color:#fff;
   display:none;place-items:center;box-shadow:0 8px 22px rgba(10,45,32,.28);
 }
 .fab svg{width:26px;height:26px}
+.fab:hover{background:var(--wa-d)}
 @media(max-width:899px){.fab{display:grid}footer{padding-bottom:92px}}
 
 /* ---------- one orchestrated entrance, board only ---------- */
